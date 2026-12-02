@@ -3,7 +3,7 @@
 A REST API for managing a multi-branch pharmacy. The project is built with Django
 and Django REST Framework and provides JWT authentication, role-aware access,
 medicine and batch records, branch inventory, stock movement history, and sales
-checkout.
+checkout. A React dashboard provides a basic web interface for those workflows.
 
 ## Project overview
 
@@ -16,6 +16,8 @@ The API supports the main pharmacy workflows:
 - View branch inventory and stock movement history.
 - Add stock and check out sales against available inventory.
 - Browse an interactive Swagger UI and generated OpenAPI schema.
+- Use the React dashboard to manage records and complete sales with role-aware
+  navigation and forms.
 
 ### Data and transaction design
 
@@ -75,6 +77,32 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
+### Start the React frontend
+
+Start Django first in one terminal. Open a second terminal at the project root:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://127.0.0.1:5173/>. The Vite development server proxies `/api`
+requests to Django at `http://127.0.0.1:8000`, so keep both development servers
+running. Sign in with a Django superuser or an account created through the
+registration form. New registrations receive the `STAFF` role.
+
+To build the frontend for deployment:
+
+```bash
+cd frontend
+npm run build
+```
+
+The generated static assets are placed in `frontend/dist`. Configure the
+deployment web server to serve those assets and proxy `/api/` requests to
+Django. The development proxy is not a production server.
+
 If PowerShell prevents environment activation, either allow scripts for the
 current terminal with `Set-ExecutionPolicy -Scope Process -ExecutionPolicy
 RemoteSigned` or invoke the environment's Python directly:
@@ -96,7 +124,10 @@ Keep the development server running, then visit:
 
 Log in to Django admin with the superuser created during setup. Create a branch,
 then create medicines and batches. Register staff through the API or admin and
-assign their role and branch in Django admin as appropriate.
+assign their role and branch in Django admin as appropriate. A Django
+superuser's pharmacy role defaults to `STAFF`; in Django admin, edit that user
+and set the pharmacy role to `SUPER_ADMIN` before expecting super-admin access
+in the dashboard.
 
 ## PostgreSQL setup (optional)
 
@@ -130,12 +161,15 @@ the access token returned by the token endpoint.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
+| `POST` | `/api/auth/login/` | Authenticate and obtain access and refresh tokens |
 | `POST` | `/api/auth/register/` | Register a basic staff user |
 | `GET` | `/api/auth/me/` | Get the authenticated user's profile |
+| `GET`, `PATCH` | `/api/auth/users/` | List and update users (super admin only) |
 | `POST` | `/api/token/` | Obtain access and refresh tokens |
 | `POST` | `/api/token/refresh/` | Refresh an access token |
 | `GET`, `POST`, etc. | `/api/branches/` | Manage branches (super admin) |
 | `GET`, `POST`, etc. | `/api/medicines/` | Manage medicines (branch admin or super admin) |
+| `GET`, `POST`, etc. | `/api/batches/` | Manage medicine batches (branch admin or super admin) |
 | `GET` | `/api/inventory/` | List inventory visible to the user's branch |
 | `POST` | `/api/inventory/add_stock/` | Add stock (branch admin or super admin) |
 | `GET` | `/api/stock-movements/` | List stock movements visible to the user's branch |
@@ -144,10 +178,18 @@ the access token returned by the token endpoint.
 
 Super admins can access data across branches. Other users are scoped to their
 assigned branch. Branch creation and management is restricted to super admins.
+The frontend hides actions outside the user's role; Django API permissions remain
+the enforcement boundary for all data changes.
+
+| Dashboard role | Available workflows |
+|---|---|
+| Super admin | Manage branches and user roles; manage medicines and batches; view all inventory, movements, and sales; receive stock and check out sales across active branches |
+| Branch admin | Manage medicines and batches; view assigned-branch inventory, movements, and sales; receive stock and check out sales for the assigned branch |
+| Staff | View assigned-branch inventory, movements, and sales; check out sales for the assigned branch |
 
 ### Token example
 
-Send credentials to `POST /api/token/`:
+Send credentials to `POST /api/auth/login/`:
 
 ```json
 {

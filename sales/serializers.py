@@ -9,7 +9,8 @@ class SaleItemReadSerializer(serializers.ModelSerializer):
         fields = ("id", "medicine", "batch", "batch_number", "quantity", "unit_price", "line_total")
 
 class SaleSerializer(serializers.ModelSerializer):
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
     items = SaleItemReadSerializer(many=True, read_only=True)
     class Meta:
         model = Sale
-        fields = ("id", "invoice_number", "branch", "sold_by", "subtotal", "total", "created_at", "items")
+        fields = ("id", "invoice_number", "branch", "branch_name", "sold_by", "subtotal", "total", "created_at", "items")

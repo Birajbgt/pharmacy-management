@@ -8,6 +8,7 @@ class MedicineSerializer(serializers.ModelSerializer):
         read_only_fields = ("id", "created_at")
 
 class MedicineBatchSerializer(serializers.ModelSerializer):
+    medicine_name = serializers.CharField(source="medicine.name", read_only=True)
     class Meta:
         model = MedicineBatch
-        fields = "__all__"
+        fields = ("id", "medicine", "medicine_name", "batch_number", "expiry_date", "purchase_price")

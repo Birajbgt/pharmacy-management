@@ -11,7 +11,12 @@ class InventorySerializer(serializers.ModelSerializer):
         read_only_fields = ("id", "updated_at")
 
 class StockMovementSerializer(serializers.ModelSerializer):
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    batch_number = serializers.CharField(source="batch.batch_number", read_only=True)
     class Meta:
         model = StockMovement
-        fields = "__all__"
+        fields = (
+            "id", "branch", "branch_name", "batch", "batch_number",
+            "movement_type", "quantity", "reference", "note", "created_by", "created_at",
+        )
         read_only_fields = ("id", "created_by", "created_at")

@@ -83,7 +83,40 @@ Sign in to Django admin with the superuser credentials created above. For initia
 data, create a branch, then medicines and medicine batches. Create or register
 staff users and assign each user an appropriate role and branch.
 
+The Django superuser's pharmacy role initially defaults to `STAFF`. In Django
+admin, open the user record and set its pharmacy role to `SUPER_ADMIN` to enable
+the super-admin dashboard and API permissions. Assign branches to branch admins
+and staff as well.
+
 To stop the local server, press `Ctrl+C` in its terminal.
+
+## Start the React frontend
+
+Keep the Django server running. In a second terminal, move to the project root
+and run:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://127.0.0.1:5173/>. The Vite development server forwards `/api`
+requests to the Django server on port `8000`. Keep both terminals open while
+using the application. Sign in with the superuser after setting its pharmacy
+role to `SUPER_ADMIN` in Django admin, or register a new account (new accounts
+have the `STAFF` role).
+
+Build static frontend files with:
+
+```bash
+cd frontend
+npm run build
+```
+
+The build is written to `frontend/dist`. A production web server must serve
+these static files and forward API requests to Django; do not use Vite's
+development server as a production server.
 
 ## Optional PostgreSQL configuration
 
